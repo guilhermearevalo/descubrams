@@ -1,102 +1,84 @@
-/**
- * LanguageSelector Component
- * Dropdown minimalista para seleção de idioma - apenas bandeira
- */
-
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Check, ChevronDown, Languages } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { SUPPORTED_LANGUAGES, getMainLanguages, type LanguageCode } from '@/utils/translationHelpers';
+import { getMainLanguages, SUPPORTED_LANGUAGES, type LanguageCode } from '@/utils/translationHelpers';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-export function LanguageSelector() {
-  const { language, changeLanguage, isLoading } = useLanguage();
-  const [showAll, setShowAll] = useState(false);
+interface LanguageSelectorProps {
+  className?: string;
+}
 
-  const mainLanguages = getMainLanguages();
-  const currentLanguage = SUPPORTED_LANGUAGES.find(lang => lang.code === language);
-  const displayLanguages = showAll ? SUPPORTED_LANGUAGES : mainLanguages;
+export function LanguageSelector({ className }: LanguageSelectorProps) {
+  const { language, changeLanguage, isLoading } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const languages = getMainLanguages();
+  const currentLanguage = SUPPORTED_LANGUAGES.find((item) => item.code === language);
+  const currentCode = language.split('-')[0].toUpperCase();
 
   const handleLanguageChange = async (langCode: LanguageCode) => {
-    if (langCode !== language && !isLoading) {
-      await changeLanguage(langCode);
-      setShowAll(false); // Reset ao mudar idioma
-    }
+    if (langCode === language || isLoading) return;
+    await changeLanguage(langCode);
+    setOpen(false);
   };
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <DropdownMenu>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 hover:bg-gray-100/80 transition-colors"
-                disabled={isLoading}
-                aria-label={currentLanguage?.nativeName || 'Idioma'}
-              >
-                <span className="text-lg leading-none">
-                  {currentLanguage?.flag || '🌐'}
-                </span>
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-xs">
-            <p>{currentLanguage?.nativeName || 'Idioma'}</p>
-          </TooltipContent>
-          
-          <DropdownMenuContent align="end" className="w-44">
-            {displayLanguages.map((lang) => (
-              <DropdownMenuItem
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code)}
-                className={cn(
-                  "flex items-center gap-3 cursor-pointer py-2",
-                  language === lang.code && "bg-accent font-medium"
-                )}
-              >
-                <span className="text-base">{lang.flag}</span>
-                <span className="flex-1 text-sm">{lang.nativeName}</span>
-                {language === lang.code && (
-                  <span className="text-xs text-muted-foreground">✓</span>
-                )}
-              </DropdownMenuItem>
-            ))}
-            {!showAll && SUPPORTED_LANGUAGES.length > mainLanguages.length && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setShowAll(true)}
-                  className="cursor-pointer text-xs text-muted-foreground justify-center py-2"
-                >
-                  Ver todos →
-                </DropdownMenuItem>
-              </>
-            )}
-            {showAll && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setShowAll(false)}
-                  className="cursor-pointer text-xs text-muted-foreground justify-center py-2"
-                >
-                  Ver menos ↑
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </Tooltip>
-    </TooltipProvider>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn(
+            'h-9 min-w-[92px] justify-between gap-2 rounded-full border-ms-primary-blue/20 bg-white px-3 text-ms-primary-blue shadow-sm hover:border-ms-primary-blue/40 hover:bg-ms-primary-blue/5',
+            className,
+          )}
+          disabled={isLoading}
+          aria-label={`Idioma atual: ${currentLanguage?.nativeName || 'Português'}. Selecionar idioma`}
+          aria-expanded={open}
+        >
+          <span className="flex items-center gap-2">
+            <span className="text-base leading-none" aria-hidden="true">{currentLanguage?.flag || '🌐'}</span>
+            <span className="text-xs font-bold tracking-wide">{currentCode}</span>
+          </span>
+          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} className="z-[1200] w-64 rounded-xl p-2 shadow-xl">
+        <DropdownMenuLabel className="flex items-center gap-2 px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <Languages className="h-4 w-4" />
+          Selecionar idioma
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {languages.map((item) => {
+          const selected = item.code === language;
+          return (
+            <DropdownMenuItem
+              key={item.code}
+              onClick={() => handleLanguageChange(item.code)}
+              className={cn(
+                'mt-1 flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5',
+                selected && 'bg-ms-primary-blue/10 text-ms-primary-blue focus:bg-ms-primary-blue/10 focus:text-ms-primary-blue',
+              )}
+              aria-current={selected ? 'true' : undefined}
+            >
+              <span className="text-xl" aria-hidden="true">{item.flag}</span>
+              <span className="flex-1">
+                <span className="block text-sm font-medium">{item.nativeName}</span>
+                <span className="block text-[11px] uppercase text-muted-foreground">{item.code}</span>
+              </span>
+              {selected && <Check className="h-4 w-4" aria-label="Idioma selecionado" />}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

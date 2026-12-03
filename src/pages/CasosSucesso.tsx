@@ -25,7 +25,7 @@ const CasosSucesso = () => {
       ],
       gradient: 'from-guata-forest to-guata-deep',
       icon: MapPin,
-      link: '/descubrams',
+      link: 'https://descubrams.com',
       image_url: null as string | null
     },
     {
@@ -87,7 +87,7 @@ const CasosSucesso = () => {
           ]),
           gradient: 'from-guata-forest to-guata-deep',
           icon: MapPin,
-          link: '/descubrams',
+          link: 'https://descubrams.com',
           image_url: contentMap['viajar_cases_descubra_ms_image'] || null
         },
         {
@@ -144,10 +144,13 @@ const CasosSucesso = () => {
             {cases.map((caseItem) => {
               const IconComponent = caseItem.icon;
               return (
-                <Link
+                <a
                   key={caseItem.id}
-                  to={caseItem.link}
+                  href={caseItem.link}
+                  target={caseItem.link.startsWith('https://') ? '_blank' : undefined}
+                  rel={caseItem.link.startsWith('https://') ? 'noopener noreferrer' : undefined}
                   className="group block"
+                  aria-label={`Ver plataforma ${caseItem.title}`}
                 >
                   <div className="relative h-[500px] rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2">
                     {/* Gradiente de fundo */}
@@ -202,7 +205,7 @@ const CasosSucesso = () => {
                       </div>
                     </div>
                   </div>
-                </Link>
+                </a>
               );
             })}
           </div>

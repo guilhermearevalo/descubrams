@@ -5493,68 +5493,119 @@ export type Database = {
       }
       route_checkpoints: {
         Row: {
+          address: string | null
+          category: string | null
           created_at: string | null
           day_number: number
           day_title: string | null
           description: string | null
+          description_en: string | null
+          description_es: string | null
           destination_id: string | null
           geofence_radius: number | null
+          history: string | null
+          history_en: string | null
+          history_es: string | null
           id: string
+          image_url: string | null
+          instagram_url: string | null
+          is_active: boolean
           is_mandatory: boolean | null
           latitude: number | null
           longitude: number | null
           name: string
+          name_en: string | null
+          name_es: string | null
+          opening_hours: string | null
           order_sequence: number
           partner_code: string | null
           partner_id: string | null
+          phone: string | null
           points_reward: number
           requires_photo: boolean | null
           route_id: string
+          slug: string | null
           stamp_fragment_number: number | null
           validation_mode: string | null
+          video_url: string | null
+          website_url: string | null
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
+          category?: string | null
           created_at?: string | null
           day_number?: number
           day_title?: string | null
           description?: string | null
+          description_en?: string | null
+          description_es?: string | null
           destination_id?: string | null
           geofence_radius?: number | null
+          history?: string | null
+          history_en?: string | null
+          history_es?: string | null
           id?: string
+          image_url?: string | null
+          instagram_url?: string | null
+          is_active?: boolean
           is_mandatory?: boolean | null
           latitude?: number | null
           longitude?: number | null
           name: string
+          name_en?: string | null
+          name_es?: string | null
+          opening_hours?: string | null
           order_sequence: number
           partner_code?: string | null
           partner_id?: string | null
+          phone?: string | null
           points_reward?: number
           requires_photo?: boolean | null
           route_id: string
+          slug?: string | null
           stamp_fragment_number?: number | null
           validation_mode?: string | null
+          video_url?: string | null
+          website_url?: string | null
         }
         Update: {
+          address?: string | null
+          category?: string | null
           created_at?: string | null
           day_number?: number
           day_title?: string | null
           description?: string | null
+          description_en?: string | null
+          description_es?: string | null
           destination_id?: string | null
           geofence_radius?: number | null
+          history?: string | null
+          history_en?: string | null
+          history_es?: string | null
           id?: string
+          image_url?: string | null
+          instagram_url?: string | null
+          is_active?: boolean
           is_mandatory?: boolean | null
           latitude?: number | null
           longitude?: number | null
           name?: string
+          name_en?: string | null
+          name_es?: string | null
+          opening_hours?: string | null
           order_sequence?: number
           partner_code?: string | null
           partner_id?: string | null
+          phone?: string | null
           points_reward?: number
           requires_photo?: boolean | null
           route_id?: string
+          slug?: string | null
           stamp_fragment_number?: number | null
           validation_mode?: string | null
+          video_url?: string | null
+          website_url?: string | null
         }
         Relationships: [
           {
