@@ -23,6 +23,8 @@ interface GuataChatProps {
   showInlineSuggestions?: boolean;
   conversationHistory?: string[];
   channelDetails?: React.ReactNode;
+  /** Classes extras no bloco de sugestões internas (ex.: esconder no desktop quando há coluna lateral). */
+  inlineSuggestionsClassName?: string;
 }
 
 const GuataChat = ({
@@ -43,6 +45,7 @@ const GuataChat = ({
   showInlineSuggestions = false,
   conversationHistory = [],
   channelDetails,
+  inlineSuggestionsClassName,
 }: GuataChatProps) => {
   return (
     <div className="bg-black bg-opacity-20 rounded-xl shadow-lg overflow-hidden h-full flex flex-col">
@@ -68,7 +71,7 @@ const GuataChat = ({
       {channelDetails}
 
       {showInlineSuggestions && onSuggestionClick && (
-        <div className="px-4 pb-3 border-t border-white/10 flex-shrink-0 flex justify-center">
+        <div className={`px-4 pb-3 border-t border-white/10 flex-shrink-0 flex justify-center ${inlineSuggestionsClassName ?? ""}`}>
           <SuggestionQuestions
             variant="inline"
             onSuggestionClick={onSuggestionClick}

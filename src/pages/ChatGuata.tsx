@@ -272,6 +272,7 @@ const ChatGuata = () => {
                 enviarFeedback={enviarFeedback}
                 onSuggestionClick={handleSuggestionClick}
                 showInlineSuggestions={mensagens.filter((m) => m.isUser).length === 0 && !isLoading}
+                inlineSuggestionsClassName="lg:hidden"
                 conversationHistory={conversationHistory}
               />
               {pendingResumePrompt && (

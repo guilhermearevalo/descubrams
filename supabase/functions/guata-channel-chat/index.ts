@@ -21,14 +21,26 @@ Deno.serve(async req => {
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return json({ error: 'invalid_request' }, 400);
     const key = Deno.env.get('GUATA_CHANNEL_API_KEY');
+    const channelUrl = (Deno.env.get('GUATA_CHANNEL_API_URL') || '').replace(/\/$/, '');
     const url = Deno.env.get('SUPABASE_URL');
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!key || !url || !serviceKey) return json({ error: 'unavailable' }, 503);
+    if (!key || !channelUrl.startsWith('https://') || !url || !serviceKey) return json({ error: 'unavailable' }, 503);
     const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
     // Public guest chat: validate authenticated callers when present; never require login for guests.
-    const bearer = req.headers.get('authorization')?.replace(/^Bearer /, '');
+    const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/, '');
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-    if (bearer && bearer !== anonKey) {
+    const tokenRole = (() => {
+      try {
+        const part = bearer?.split('.')[1];
+        if (!part) return null;
+        const jsonPayload = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+        return JSON.parse(jsonPayload).role ?? null;
+      } catch {
+        return null;
+      }
+    })();
+    // Guests send the anon JWT. Accept that role even when the stored anon key string differs.
+    if (bearer && bearer !== anonKey && tokenRole !== 'anon') {
       const { error } = await admin.auth.getUser(bearer);
       if (error) return json({ error: 'unauthorized' }, 401);
     }
@@ -38,7 +50,7 @@ Deno.serve(async req => {
     const { data: allowed, error: rateError } = await admin.rpc('allow_guata_channel_request', { p_key: rateKey });
     if (rateError) return json({ error: 'unavailable' }, 503);
     if (!allowed) return json({ error: 'rate_limit', reply: 'Aguarde um instante.' }, 429);
-    const upstream = await fetch('https://guata-connect-hub.lovable.app/api/public/site-chat', {
+    const upstream = await fetch(`${channelUrl}/api/public/site-chat`, {
       method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(parsed.data), signal: AbortSignal.timeout(45000), redirect: 'error',
     });

@@ -176,12 +176,7 @@ const ChatInput = ({
           "text-xs text-gray-400 transition-opacity duration-300",
           isLoading ? "opacity-100" : "opacity-70"
         )}>
-          {isLoading ? (
-            <span className="flex items-center gap-2">
-              <span className="inline-block w-2 h-2 bg-ms-guavira-purple rounded-full animate-pulse"></span>
-              Processando sua pergunta...
-            </span>
-          ) : isGravandoAudio ? (
+          {isGravandoAudio ? (
             "Falando... toque no microfone para parar"
           ) : (
             "Converse com o Guatá sobre destinos, eventos ou atrações"

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import QRCode from "react-qr-code";
 import { AIMessage } from "@/types/ai";
 import { cn } from "@/lib/utils";
-import { ThumbsUp, ThumbsDown, LogIn, ExternalLink } from "lucide-react";
+import { ThumbsUp, ThumbsDown, LogIn, ExternalLink, FileText } from "lucide-react";
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,37 @@ function extractImageUrls(text: string): { images: string[]; withoutImages: stri
   return {
     images: [...new Set(images)],
     withoutImages: withoutImages.replace(/\n{3,}/g, "\n\n").trim(),
+  };
+}
+
+function isPdfUrl(url: string): boolean {
+  const clean = url.replace(/[.,;:!?)]+$/, "");
+  try {
+    return new URL(clean).pathname.toLowerCase().endsWith(".pdf");
+  } catch {
+    return /\.pdf(?:$|[?#])/i.test(clean);
+  }
+}
+
+function pdfName(url: string): string {
+  try {
+    const name = decodeURIComponent(new URL(url).pathname.split("/").pop() || "");
+    return name.replace(/\.pdf$/i, "").replace(/[-_]+/g, " ") || "Documento PDF";
+  } catch {
+    return "Documento PDF";
+  }
+}
+
+function extractPdfUrls(text: string): { pdfs: string[]; withoutPdfs: string } {
+  const pdfs: string[] = [];
+  const withoutPdfs = text.replace(/(https?:\/\/[^\s]+)/gi, (url) => {
+    if (!isPdfUrl(url)) return url;
+    pdfs.push(url.replace(/[.,;:!?)]+$/, ""));
+    return "";
+  });
+  return {
+    pdfs: [...new Set(pdfs)],
+    withoutPdfs: withoutPdfs.replace(/\n{3,}/g, "\n\n").trim(),
   };
 }
 
@@ -105,17 +136,19 @@ const ChatMessage = ({
   const navigate = useNavigate();
   const [avatarUrl, setAvatarUrl] = useState<string>("/guata-mascote.jpg");
 
-  const { plain, requiredAction, images, checkouts } = useMemo(() => {
+  const { plain, requiredAction, images, checkouts, pdfs } = useMemo(() => {
     const raw = message.text ?? "";
     const match = raw.match(REQUIRE_LOGIN_RE);
     const cleaned = raw.replace(REQUIRE_LOGIN_RE, "").trim();
     const stripped = stripChatMarkdown(cleaned);
     const { images: imgs, withoutImages } = extractImageUrls(stripped);
     const { checkouts: pays, withoutCheckouts } = extractCheckoutUrls(withoutImages);
+    const { pdfs: docs, withoutPdfs } = extractPdfUrls(withoutCheckouts);
     return {
-      plain: withoutCheckouts,
+      plain: withoutPdfs,
       images: imgs,
       checkouts: pays,
+      pdfs: docs,
       requiredAction: match ? match[1] : null,
     };
   }, [message.text]);
@@ -184,20 +217,11 @@ const ChatMessage = ({
           isGuata
             ? message.error
               ? "rounded-lg px-4 py-3 shadow-sm bg-red-900 text-red-100 border-l-4 border-red-500"
-              : message.isTyping
-                ? "rounded-lg px-4 py-3 shadow-sm bg-slate-700 text-gray-300"
-                : "rounded-lg px-4 py-3 shadow-sm bg-slate-800 text-gray-100"
+              : "rounded-lg px-4 py-3 shadow-sm bg-slate-800 text-gray-100"
             : "rounded-lg px-4 py-3 shadow-sm bg-ms-rivers-blue/80 text-white border border-white/20 hover:bg-ms-rivers-blue/90 hover:shadow-md"
         )}
       >
-        {message.isTyping ? (
-          <div className="flex space-x-2 items-center">
-            <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"></div>
-            <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-            <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.4s' }}></div>
-          </div>
-        ) : (
-          <>
+        <>
             {images.length > 0 && (
               <div className="mb-2 flex flex-col gap-2">
                 {images.map((src) => (
@@ -223,6 +247,32 @@ const ChatMessage = ({
                 {renderTextWithLinks(plain)}
               </p>
             ) : null}
+            {pdfs.length > 0 && (
+              <div className="mt-3 flex flex-col gap-3">
+                {pdfs.map((url) => (
+                  <div key={url} className="overflow-hidden rounded-xl border border-white/15 bg-black/20">
+                    <iframe
+                      title={pdfName(url)}
+                      src={url}
+                      className="h-48 w-full bg-white"
+                    />
+                    <div className="flex items-center gap-3 p-3">
+                      <FileText className="h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-white">{pdfName(url)}</p>
+                        <p className="text-xs text-gray-400">Documento PDF</p>
+                      </div>
+                      <Button asChild size="sm" variant="secondary" className="shrink-0">
+                        <a href={url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink size={14} />
+                          Abrir
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             {isGuata && checkouts.length > 0 && (
               <div className="mt-3 flex flex-col gap-3">
                 {checkouts.map((url) => (
@@ -277,7 +327,7 @@ const ChatMessage = ({
                 {message.timestamp.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
               </div>
             )}
-            {isGuata && !message.error && (
+            {isGuata && !message.error && message.id !== "guata-static-greeting" && (
               <div className="mt-2 flex justify-end gap-1">
                 <motion.button
                   onClick={() => enviarFeedback(true)}
@@ -300,7 +350,6 @@ const ChatMessage = ({
               </div>
             )}
           </>
-        )}
       </div>
     </motion.div>
   );

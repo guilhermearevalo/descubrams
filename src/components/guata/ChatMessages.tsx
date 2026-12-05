@@ -2,6 +2,13 @@
 import React, { useRef, useEffect } from "react";
 import ChatMessage from "./ChatMessage";
 import { AnimatePresence } from "framer-motion";
+import { ENV } from "@/config/environment";
+
+const greetingMessage = {
+  id: "guata-static-greeting",
+  text: ENV.GUATA.DEFAULT_GREETING,
+  isUser: false,
+};
 
 interface ChatMessagesProps {
   messages: unknown[];
@@ -35,7 +42,7 @@ const ChatMessages = ({ messages, enviarFeedback, conversationHistory = [] }: Ch
       className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 scroll-smooth"
     >
       <AnimatePresence initial={false} mode="sync">
-        {messages.map((message) => (
+        {[greetingMessage, ...messages].map((message) => (
           <ChatMessage 
             key={message.id}
             message={message}

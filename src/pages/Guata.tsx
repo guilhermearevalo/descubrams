@@ -43,7 +43,7 @@ export function GuataExperience({ compact = false }: { compact?: boolean }) {
     toggleMicrofone={toggleMicrofone} isLoading={isLoading} isConnected={isConnected} connectionChecking={false}
     handleKeyDown={handleKeyDown} enviarFeedback={enviarFeedback} onSuggestionClick={handleSuggestionClick}
     showInlineSuggestions={mensagens.length === 0} conversationHistory={conversationHistory}
-    channelDetails={<GuataChannelDetails response={response} loading={isLoading} error={error} />} />;
+    channelDetails={<GuataChannelDetails response={response} error={error} />} />;
   // Interface principal do Guatá
   return (
     <React.Fragment>
@@ -77,8 +77,9 @@ export function GuataExperience({ compact = false }: { compact?: boolean }) {
                   enviarFeedback={enviarFeedback}
                   onSuggestionClick={handleSuggestionClick}
                   showInlineSuggestions={mensagens.filter((m) => m.isUser).length === 0 && !isLoading}
+                  inlineSuggestionsClassName="lg:hidden"
                   conversationHistory={conversationHistory}
-                  channelDetails={<GuataChannelDetails response={response} loading={isLoading} error={error} />}
+                  channelDetails={<GuataChannelDetails response={response} error={error} />}
                 />
               </div>
 
