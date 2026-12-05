@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock('../../integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 import { useGuataConversation } from '../../hooks/useGuataConversation';
@@ -27,7 +27,7 @@ describe('Shared Guatá conversation', () => {
     act(() => hook.result.current.clear());
     let pending: Promise<void> | undefined;
     act(() => { pending = hook.result.current.send('Bonito', '/descubrams'); });
-    await waitFor(() => expect(hook.result.current.loading).toBe(true));
+    expect(hook.result.current.loading).toBe(true);
     act(() => hook.result.current.clear());
     await act(async () => { finish({ data: { reply: 'Resposta antiga' }, error: null }); await pending; });
     expect(hook.result.current.messages).toEqual([]);
