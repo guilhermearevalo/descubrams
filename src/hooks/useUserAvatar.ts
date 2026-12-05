@@ -24,7 +24,10 @@ export function useUserAvatar() {
       return;
     }
 
+    let disposed = false;
+    let revision = 0;
     const loadAvatar = async () => {
+      const current = ++revision;
       try {
         setLoading(true);
 
@@ -37,6 +40,7 @@ export function useUserAvatar() {
         const providerPicture = getProviderPictureUrl(user);
 
         if (profileError) {
+          if (disposed || current !== revision) return;
           setAvatarUrl(providerPicture);
           setLoading(false);
           return;
@@ -54,6 +58,7 @@ export function useUserAvatar() {
         }
 
         const profilePhoto = profile?.avatar_url || null;
+        if (disposed || current !== revision) return;
         const mode = resolveAvatarDisplayMode(
           profile?.avatar_display_mode,
           Boolean((profilePhoto || '').trim() || providerPicture),
@@ -70,20 +75,22 @@ export function useUserAvatar() {
           })
         );
       } catch {
-        setAvatarUrl(getProviderPictureUrl(user));
+        if (!disposed && current === revision) setAvatarUrl(getProviderPictureUrl(user));
       } finally {
-        setLoading(false);
+        if (!disposed && current === revision) setLoading(false);
       }
     };
 
     loadAvatar();
+    const refresh = () => { void loadAvatar(); };
+    window.addEventListener('user-profile-updated', refresh);
 
     const channel = supabase
-      .channel(`user_profile_avatar_${user.id}`)
+      .channel(`user_profile_avatar_${user.id}_${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         {
-          event: 'UPDATE',
+          event: '*',
           schema: 'public',
           table: 'user_profiles',
           filter: `user_id=eq.${user.id}`,
@@ -95,6 +102,8 @@ export function useUserAvatar() {
       .subscribe();
 
     return () => {
+      disposed = true;
+      window.removeEventListener('user-profile-updated', refresh);
       supabase.removeChannel(channel);
     };
   }, [user]);

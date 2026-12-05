@@ -44,6 +44,8 @@ export default function PassportRankingPanel() {
 
   const period: LeaderboardPeriod = tab === 'all' ? 'all' : 'month';
   const regionFilter = tab === 'region' && region !== 'all' ? region : null;
+  const visibleEntries = useMemo(() => entries.map(entry => entry.ranked_user_id === user?.id
+    ? { ...entry, avatar_url: profileAvatarUrl } : entry), [entries, user?.id, profileAvatarUrl]);
 
   const periodLabel = useMemo(() => {
     if (tab === 'all') return 'Ranking geral';
@@ -214,8 +216,8 @@ export default function PassportRankingPanel() {
         </div>
       ) : (
         <>
-          <RankingPodium entries={entries} />
-          <RankingList entries={entries} currentUserId={user?.id} />
+          <RankingPodium entries={visibleEntries} />
+          <RankingList entries={visibleEntries} currentUserId={user?.id} />
         </>
       )}
 

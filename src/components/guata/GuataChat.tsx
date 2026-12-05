@@ -22,6 +22,7 @@ interface GuataChatProps {
   suggestionsOverride?: string[];
   showInlineSuggestions?: boolean;
   conversationHistory?: string[];
+  channelDetails?: React.ReactNode;
 }
 
 const GuataChat = ({
@@ -41,6 +42,7 @@ const GuataChat = ({
   suggestionsOverride,
   showInlineSuggestions = false,
   conversationHistory = [],
+  channelDetails,
 }: GuataChatProps) => {
   return (
     <div className="bg-black bg-opacity-20 rounded-xl shadow-lg overflow-hidden h-full flex flex-col">
@@ -63,8 +65,10 @@ const GuataChat = ({
         }} 
       />
 
+      {channelDetails}
+
       {showInlineSuggestions && onSuggestionClick && (
-        <div className="px-4 pb-3 lg:hidden border-t border-white/10 flex-shrink-0 flex justify-center">
+        <div className="px-4 pb-3 border-t border-white/10 flex-shrink-0 flex justify-center">
           <SuggestionQuestions
             variant="inline"
             onSuggestionClick={onSuggestionClick}

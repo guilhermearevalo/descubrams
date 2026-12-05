@@ -5,6 +5,7 @@ import CookieConsentBanner from '@/components/cookies/CookieConsentBanner';
 import GlobalSearchCommand from '@/components/search/GlobalSearchCommand';
 import { GuataPushOptIn } from '@/components/guata/GuataPushOptIn';
 import { GuataPushDeepLinkListener } from '@/components/guata/GuataPushDeepLinkListener';
+import GuataFloatingChat from '@/components/guata/GuataFloatingChat';
 
 interface UniversalLayoutProps {
   children: React.ReactNode;
@@ -23,6 +24,7 @@ const UniversalLayout = ({ children }: UniversalLayoutProps) => {
       <UniversalFooter />
       <CookieConsentBanner platform="descubra_ms" />
       <GuataPushOptIn />
+      <GuataFloatingChat />
     </div>
   );
 };

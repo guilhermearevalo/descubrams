@@ -370,6 +370,7 @@ const ProfilePageFixed: React.FC = () => {
         avatar_display_mode: 'pantanal' as AvatarDisplayMode,
       };
       setProfile(updatedProfile);
+      window.dispatchEvent(new Event('user-profile-updated'));
       
       // Recarregar perfil completo do banco em background para garantir sincronização
       const { data: dbProfile } = await supabase
@@ -414,6 +415,7 @@ const ProfilePageFixed: React.FC = () => {
       return;
     }
     setProfile({ ...profile, avatar_display_mode: mode });
+    window.dispatchEvent(new Event('user-profile-updated'));
     toast({
       title: mode === 'photo' ? 'Usando sua foto' : 'Usando avatar do Pantanal',
       description: 'Sua imagem pública foi atualizada.',
@@ -456,6 +458,7 @@ const ProfilePageFixed: React.FC = () => {
       return;
     }
     setProfile({ ...profile, avatar_url: url, avatar_display_mode: 'photo' });
+    window.dispatchEvent(new Event('user-profile-updated'));
     toast({ title: 'Foto atualizada', description: 'Você está usando sua foto no perfil e no ranking.' });
   };
 

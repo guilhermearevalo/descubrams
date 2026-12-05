@@ -13,6 +13,13 @@
 
 # Melhorias do Descubra MS
 
+## Guatá e perfil
+- [ ] Manter a página Guatá e acrescentar conversa flutuante com histórico compartilhado.
+- [ ] Conectar o chat à inteligência do Guatá Channel por chamada protegida.
+- [ ] Notificar mensagens das reservas pelo WhatsApp, conforme contrato confirmado no outro sistema.
+- [ ] Sincronizar foto e avatar no menu, perfil e ranking.
+- [ ] Testar as melhorias e registrar dependências externas.
+
 - [ ] Direcionar o projeto Descubra MS para descubrams.com e revisar links legados.
 - [ ] Melhorar o seletor de idiomas e ampliar a tradução das áreas públicas.
 - [ ] Corrigir a identificação e o destaque das regiões no mapa interativo.
