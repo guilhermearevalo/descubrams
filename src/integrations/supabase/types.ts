@@ -2029,6 +2029,28 @@ export type Database = {
         }
         Relationships: []
       }
+      guata_channel_rate_limits: {
+        Row: {
+          bucket_key: string
+          created_at: string
+          request_count: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket_key: string
+          created_at?: string
+          request_count?: number
+          updated_at?: string
+        }
+        Update: {
+          bucket_key?: string
+          created_at?: string
+          request_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       guata_feedback: {
         Row: {
           answer: string | null
@@ -5491,6 +5513,39 @@ export type Database = {
           },
         ]
       }
+      reservation_whatsapp_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          message_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          message_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          message_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_whatsapp_deliveries_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "reservation_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       route_checkpoints: {
         Row: {
           address: string | null
@@ -7311,6 +7366,7 @@ export type Database = {
       }
     }
     Functions: {
+      allow_guata_channel_request: { Args: { p_key: string }; Returns: boolean }
       assign_user_role: {
         Args: {
           p_city_id?: string

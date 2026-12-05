@@ -70,6 +70,11 @@ export class ReservationMessageService {
 
       if (error) throw error;
 
+      // A failed WhatsApp notice must never roll back the saved conversation.
+      const { error: notificationError } = await supabase.functions.invoke('notify-reservation-whatsapp', {
+        body: { message_id: data.id },
+      });
+      if (notificationError) console.warn('Reservation saved; WhatsApp notification unavailable.');
       return data;
     } catch (error: unknown) {
       const err = error instanceof Error ? error : new Error(String(error));

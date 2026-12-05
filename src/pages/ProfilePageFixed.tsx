@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import UserReservations from '@/components/user/UserReservations';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   formatBrazilPhoneDisplay,
   normalizeBrazilPhoneDigits,
@@ -702,7 +702,7 @@ const ProfilePageFixed: React.FC = () => {
 
           {/* Tabs do Perfil */}
           <div className="space-y-3">
-            <Tabs defaultValue="profile" className="space-y-6">
+            <Tabs defaultValue={new URLSearchParams(window.location.search).get('tab') === 'reservas' ? 'reservas' : 'profile'} className="space-y-6">
               <TabsList className="grid w-full grid-cols-4 bg-white shadow-sm">
                 <TabsTrigger value="profile" className="flex items-center">
                   <User className="h-4 w-4 mr-2" />

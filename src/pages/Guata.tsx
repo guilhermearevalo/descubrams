@@ -81,8 +81,6 @@ export function GuataExperience({ compact = false }: { compact?: boolean }) {
                   channelDetails={<GuataChannelDetails response={response} loading={isLoading} error={error} />}
                 />
               </div>
-                )}
-              </div>
 
               {/* Coluna lateral de sugestões (desktop apenas) */}
               <div className="hidden lg:flex flex-col min-h-0 h-full">
