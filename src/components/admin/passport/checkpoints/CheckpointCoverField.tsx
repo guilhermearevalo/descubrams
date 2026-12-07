@@ -15,6 +15,10 @@ export default function CheckpointCoverField({ imageUrl, onChange }: CheckpointC
     setPreview(imageUrl || null);
   }, [imageUrl]);
 
+  useEffect(() => () => {
+    if (preview?.startsWith('blob:')) URL.revokeObjectURL(preview);
+  }, [preview]);
+
   const handleFile = (file?: File) => {
     if (!file) return;
     if (preview?.startsWith('blob:')) URL.revokeObjectURL(preview);

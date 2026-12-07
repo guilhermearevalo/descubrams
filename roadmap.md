@@ -25,4 +25,5 @@
 - [ ] Corrigir a identificação e o destaque das regiões no mapa interativo.
 - [ ] Substituir os cards de checkpoints por tabela, reordenação e edição em modal, sem alterar a validação atual.
 - [ ] Criar placa opcional com QR Code para história e check-in do atrativo.
+- [ ] Validar a etapa do Passaporte administrativo com dados reais e registrar eventuais bloqueios de acesso.
 - [ ] Validar build, testes e fluxos principais no navegador.

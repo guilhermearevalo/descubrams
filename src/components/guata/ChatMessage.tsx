@@ -327,7 +327,7 @@ const ChatMessage = ({
                 {message.timestamp.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
               </div>
             )}
-            {isGuata && !message.error && message.id !== "guata-static-greeting" && (
+            {isGuata && !message.error && String(message.id) !== "guata-static-greeting" && (
               <div className="mt-2 flex justify-end gap-1">
                 <motion.button
                   onClick={() => enviarFeedback(true)}

@@ -3,6 +3,7 @@ import { useParams, useLocation } from 'react-router-dom';
 import UniversalLayout from '@/components/layout/UniversalLayout';
 import PassportDocument from '@/components/passport/PassportDocument';
 import PassportProfileGate from '@/components/passport/PassportProfileGate';
+import CheckpointPublicInfo from '@/components/passport/CheckpointPublicInfo';
 import { usePassportWallpaper } from '@/hooks/usePassportWallpaper';
 
 const PassportDigital: React.FC = () => {
@@ -11,6 +12,8 @@ const PassportDigital: React.FC = () => {
   const routeIdFromState = (location.state as any)?.routeId;
   const routeId = routeIdParam || routeIdFromState;
   const { wallpaperUrl } = usePassportWallpaper();
+  const query = new URLSearchParams(location.search);
+  const checkpointId = query.get('checkpoint');
 
   // Debug
   React.useEffect(() => {
@@ -37,6 +40,10 @@ const PassportDigital: React.FC = () => {
   const backgroundClass = wallpaperUrl
     ? 'bg-cover bg-center bg-no-repeat'
     : 'bg-gradient-to-br from-blue-50 via-white to-green-50';
+
+  if (routeId && checkpointId && query.get('info') === '1') {
+    return <CheckpointPublicInfo routeId={routeId} checkpointId={checkpointId} />;
+  }
 
   return (
     <PassportProfileGate>

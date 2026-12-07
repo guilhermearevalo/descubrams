@@ -73,7 +73,7 @@ export default function CheckpointTable({
                 <Switch
                   checked={checkpoint.is_active ?? true}
                   onCheckedChange={() => onToggle(checkpoint)}
-                  disabled={busyId === checkpoint.id}
+                  disabled={Boolean(busyId)}
                   aria-label={`${(checkpoint.is_active ?? true) ? 'Desativar' : 'Ativar'} ${checkpoint.name}`}
                 />
               </TableCell>
@@ -81,9 +81,9 @@ export default function CheckpointTable({
                 <div className="flex justify-end gap-1">
                   <Button variant="ghost" size="icon" onClick={() => onMove(index, -1)} disabled={index === 0 || Boolean(busyId)} title="Mover para cima" aria-label={`Mover ${checkpoint.name} para cima`}><ArrowUp className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => onMove(index, 1)} disabled={index === checkpoints.length - 1 || Boolean(busyId)} title="Mover para baixo" aria-label={`Mover ${checkpoint.name} para baixo`}><ArrowDown className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" onClick={() => onEdit(checkpoint)} title="Editar checkpoint" aria-label={`Editar ${checkpoint.name}`}><Pencil className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => onEdit(checkpoint)} disabled={Boolean(busyId)} title="Editar checkpoint" aria-label={`Editar ${checkpoint.name}`}><Pencil className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => onPrint(checkpoint)} title="Gerar placa com QR Code" aria-label={`Imprimir placa de ${checkpoint.name}`}><Printer className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" onClick={() => onDelete(checkpoint)} disabled={busyId === checkpoint.id} title="Excluir checkpoint" aria-label={`Excluir ${checkpoint.name}`} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => onDelete(checkpoint)} disabled={Boolean(busyId)} title="Excluir checkpoint" aria-label={`Excluir ${checkpoint.name}`} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                 </div>
               </TableCell>
             </TableRow>

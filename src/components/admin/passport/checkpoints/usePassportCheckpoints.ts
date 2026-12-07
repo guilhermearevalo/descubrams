@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { readError } from '@/lib/readError';
+import { validateCheckpointForm } from './checkpointValidation';
 import {
   checkpointToPayload,
   type CheckpointFormData,
@@ -71,22 +72,9 @@ export function usePassportCheckpoints() {
     void loadCheckpoints();
   }, [loadCheckpoints]);
 
-  const validate = useCallback((form: CheckpointFormData): string | null => {
-    if (!form.name?.trim()) return 'Informe o nome do checkpoint.';
-    if (['geofence', 'mixed'].includes(form.validation_mode || 'geofence') &&
-      (form.latitude == null || form.longitude == null)) {
-      return 'Selecione a localização no mapa para usar a validação por GPS.';
-    }
-    if (['code', 'mixed'].includes(form.validation_mode || '')) {
-      if (!form.partner_id) return 'Selecione o parceiro responsável pelo código.';
-      if (!form.partner_code?.trim()) return 'Informe ou gere o código de contingência.';
-    }
-    return null;
-  }, []);
-
   const saveCheckpoint = useCallback(async (form: CheckpointFormData, checkpointId?: string) => {
     if (!selectedRouteId) throw new Error('Selecione uma rota.');
-    const validationError = validate(form);
+    const validationError = validateCheckpointForm(form);
     if (validationError) throw new Error(validationError);
 
     setBusyId(checkpointId || 'new');
@@ -105,7 +93,7 @@ export function usePassportCheckpoints() {
     } finally {
       setBusyId(null);
     }
-  }, [selectedRouteId, validate, toast, loadCheckpoints, showError]);
+  }, [selectedRouteId, toast, loadCheckpoints, showError]);
 
   const toggleCheckpoint = useCallback(async (checkpoint: CheckpointRecord) => {
     setBusyId(checkpoint.id);

@@ -360,3 +360,46 @@ footer * {
   scrollbar-color: #cbd5e1 #f1f5f9;
   scrollbar-width: thin;
 }
+
+/* Fixed high-contrast paper roles keep physical QR signs readable in either theme. */
+:root {
+  --sign-paper: 0 0% 100%;
+  --sign-ink: 0 0% 0%;
+}
+
+.checkpoint-sign {
+  background: hsl(var(--sign-paper));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  print-color-adjust: exact;
+}
+
+.checkpoint-sign-brand {
+  color: hsl(var(--ms-primary-blue));
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.checkpoint-sign-qr {
+  width: 224px;
+  max-width: 100%;
+  padding: 16px;
+  margin: 24px auto;
+  background: hsl(var(--sign-paper));
+}
+
+.checkpoint-sign-qr svg path:first-child { fill: hsl(var(--sign-paper)); }
+.checkpoint-sign-qr svg path:last-child { fill: hsl(var(--sign-ink)); }
+
+.checkpoint-print-frame {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
