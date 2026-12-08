@@ -17,6 +17,9 @@ import enUSPages from './locales/en-US/pages.json';
 import esESPages from './locales/es-ES/pages.json';
 import frFRPages from './locales/fr-FR/pages.json';
 import deDEPages from './locales/de-DE/pages.json';
+import ptBRPublic from './locales/pt-BR/public.json';
+import enUSPublic from './locales/en-US/public.json';
+import esESPublic from './locales/es-ES/public.json';
 
 i18n
   .use(LanguageDetector)
@@ -26,14 +29,17 @@ i18n
       'pt-BR': {
         common: ptBR,
         pages: ptBRPages,
+        public: ptBRPublic,
       },
       'en-US': {
         common: enUS,
         pages: enUSPages,
+        public: enUSPublic,
       },
       'es-ES': {
         common: esES,
         pages: esESPages,
+        public: esESPublic,
       },
       'fr-FR': {
         common: frFR,

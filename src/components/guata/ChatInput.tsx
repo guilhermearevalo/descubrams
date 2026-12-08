@@ -2,6 +2,7 @@
 import React, { useRef, useState } from "react";
 import { Send, Mic, MicOff, Loader2, Trash2, Paperclip } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +35,7 @@ const ChatInput = ({
   mensagens
 }: ChatInputProps) => {
   const { toast } = useToast();
+  const { t } = useTranslation("public");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -90,7 +92,7 @@ const ChatInput = ({
   };
 
   return (
-    <div className="border-t p-4 border-white/20">
+    <div className="border-t p-4 border-primary-foreground/20">
       <input
         ref={fileInputRef}
         type="file"
@@ -99,34 +101,34 @@ const ChatInput = ({
         onChange={handleFileSelected}
       />
       <div className="flex items-center space-x-2">
-        <motion.button 
+        <Button 
+          variant="ghost"
+          size="icon"
+          title={t(isGravandoAudio ? "guata.stopMic" : "guata.mic")}
+          aria-label={t(isGravandoAudio ? "guata.stopMic" : "guata.mic")}
           onClick={toggleMicrofone}
           className={cn(
             "p-2 rounded-full transition-all",
             isGravandoAudio 
-              ? "bg-red-500 text-white" 
-              : "bg-white/10 text-gray-300 hover:bg-white/20"
+              ? "bg-destructive text-destructive-foreground" 
+              : "bg-primary-foreground/10 text-primary-foreground/80 hover:bg-primary-foreground/20"
           )}
           disabled={isLoading}
-          whileTap={{ scale: 0.9 }}
-          animate={isGravandoAudio ? { scale: [1, 1.1, 1], opacity: [1, 0.8, 1] } : {}}
-          transition={isGravandoAudio ? { repeat: Infinity, duration: 1.5 } : {}}
         >
           {isGravandoAudio ? <MicOff size={20} /> : <Mic size={20} />}
-        </motion.button>
-        <motion.button
+        </Button>
+        <Button
           onClick={handleAttachClick}
           className={cn(
-            "p-2 rounded-full transition-all bg-white/10 text-gray-300 hover:bg-white/20",
+            "p-2 rounded-full transition-all bg-primary-foreground/10 text-primary-foreground/80 hover:bg-primary-foreground/20",
             (isLoading || isUploading) && "opacity-50 cursor-not-allowed"
           )}
           disabled={isLoading || isUploading}
-          whileTap={{ scale: 0.9 }}
-          title="Anexar imagem (ex.: logo do evento)"
-          aria-label="Anexar imagem"
+          title={t("guata.attach")}
+          aria-label={t("guata.attach")}
         >
           {isUploading ? <Loader2 size={20} className="animate-spin" /> : <Paperclip size={20} />}
-        </motion.button>
+        </Button>
         <motion.div 
           className="flex-grow relative"
           initial={{ opacity: 0, y: 10 }}
@@ -135,14 +137,15 @@ const ChatInput = ({
         >
           <input
             type="text"
+            aria-label={t("guata.placeholder")}
             placeholder={
               isGravandoAudio
-                ? "Ouvindo... fale agora"
-                : "Pergunte ao Guatá sobre o MS..."
+                ? t("guata.listening")
+                : t("guata.placeholder")
             }
             className={cn(
-              "w-full bg-white/10 text-white placeholder:text-gray-400 rounded-full px-4 py-2 pr-10",
-              "focus:outline-none focus:ring-2 focus:ring-ms-guavira-purple focus:bg-white/20",
+              "w-full bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/60 rounded-full px-4 py-2 pr-10",
+              "focus:outline-none focus:ring-2 focus:ring-ms-guavira-purple focus:bg-primary-foreground/20",
               "transition-all duration-300",
               isLoading && "opacity-70"
             )}
@@ -160,11 +163,13 @@ const ChatInput = ({
               setInputMensagem(""); // Limpar o campo após enviar
             }}
             className={cn(
-              "bg-ms-guavira-purple text-white p-2 rounded-full",
+              "bg-ms-guavira-purple text-primary-foreground p-2 rounded-full",
               "hover:bg-ms-guavira-purple/90 disabled:opacity-50 disabled:cursor-not-allowed",
               "transition-all duration-300"
             )}
             disabled={isLoading || inputMensagem.trim() === ""}
+            title={t("guata.send")}
+            aria-label={t("guata.send")}
             size="icon"
           >
             {isLoading ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
@@ -172,16 +177,6 @@ const ChatInput = ({
         </motion.div>
       </div>
       <div className="flex items-center justify-between mt-2 px-2">
-        <p className={cn(
-          "text-xs text-gray-400 transition-opacity duration-300",
-          isLoading ? "opacity-100" : "opacity-70"
-        )}>
-          {isGravandoAudio ? (
-            "Falando... toque no microfone para parar"
-          ) : (
-            "Converse com o Guatá sobre destinos, eventos ou atrações"
-          )}
-        </p>
         {mensagens.length > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
@@ -194,10 +189,10 @@ const ChatInput = ({
               onClick={() => {
                 onClearConversation();
               }}
-              className="flex items-center space-x-2 text-gray-300 hover:bg-red-500/20 hover:text-red-300 transition-all duration-300"
+              className="flex items-center space-x-2 text-primary-foreground/80 hover:bg-destructive/20 hover:text-destructive-foreground transition-all duration-300"
             >
               <Trash2 className="w-4 h-4" />
-              <span>Limpar Conversa</span>
+              <span>{t("guata.clear")}</span>
             </Button>
           </motion.div>
         )}

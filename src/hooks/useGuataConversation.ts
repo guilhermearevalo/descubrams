@@ -3,6 +3,7 @@ import { guataTrueApiService } from '@/services/ai';
 import { platformContentService } from '@/services/admin/platformContentService';
 import { getGuataSessionId, resetGuataSessionId } from '@/utils/guataSession';
 import type { ChannelResponse, ChannelMessage } from '@/services/guata/channelContract';
+import type { GuataPendingMessage } from '@/utils/guataPendingAction';
 
 const KEY = 'guata_channel_conversation';
 const AGENCY_INTENT = /ag[eê]ncia|pacote|or[cç]amento|cota[cç][aã]o|contratar|fechar (a )?viagem|roteiro personalizado/i;
@@ -47,23 +48,23 @@ async function agencyWhatsapp(message: string): Promise<ChannelResponse['whatsap
 
 export function useGuataConversation() {
   const snapshot = useSyncExternalStore(subscribe, () => state);
-  async function send(message: string, _pageContext: string) {
+  async function send(message: string, _pageContext: string, options: { userId?: string; totem?: boolean } = {}) {
     const text = message.trim();
     if (!text || state.loading) return;
     if (text.length > 1500) { update({ ...state, error: 'Envie mensagens com até 1.500 caracteres.' }); return; }
     const requestGeneration = generation;
-    const history = state.messages.map(m => m.text);
+    const history = state.messages.slice(-20).map(m => m.text);
     const isFirstUserMessage = !state.messages.some(m => m.isUser);
     update({ ...state, error: null, loading: true, messages: [...state.messages, { id: crypto.randomUUID(), text, isUser: true, timestamp: new Date() }] });
     try {
       const [result, whatsappCta] = await Promise.all([
         guataTrueApiService.processQuestion({
           question: text,
-          userId: 'publico',
+          userId: options.userId || 'publico',
           sessionId: getGuataSessionId(),
           userLocation: 'Mato Grosso do Sul',
           conversationHistory: history,
-          isTotemVersion: false,
+          isTotemVersion: options.totem || false,
           isFirstUserMessage,
         }),
         agencyWhatsapp(text),
@@ -88,5 +89,13 @@ export function useGuataConversation() {
     update(initial);
     try { sessionStorage.removeItem(KEY); } catch { /* No persistence available. */ }
   }
-  return { ...snapshot, send, clear };
+  function resume(messages: GuataPendingMessage[]) {
+    if (!messages.length || state.loading) return;
+    generation++;
+    update({ ...initial, messages: messages.slice(-40).map(message => ({
+      id: crypto.randomUUID(), text: message.text, isUser: message.isUser,
+      timestamp: message.timestamp ? new Date(message.timestamp) : new Date(),
+    })) });
+  }
+  return { ...snapshot, send, clear, resume };
 }

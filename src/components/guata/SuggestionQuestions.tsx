@@ -6,6 +6,8 @@ import {
   GUATA_TRANSACTIONAL_SUGGESTION,
   mergeGuataSuggestionQuestions,
 } from "@/components/guata/guataSuggestionDefaults";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SuggestionQuestionsProps {
@@ -37,6 +39,7 @@ const SuggestionQuestions = ({
   suggestionsOverride,
   variant = "sidebar",
 }: SuggestionQuestionsProps) => {
+  const { t } = useTranslation("public");
   const hasOverride = Array.isArray(suggestionsOverride) && suggestionsOverride.length > 0;
   const [items, setItems] = useState<string[]>(
     hasOverride
@@ -77,10 +80,10 @@ const SuggestionQuestions = ({
     if (variant === "inline") {
       return (
         <div className="w-full animate-pulse">
-          <div className="h-3 w-40 bg-white/20 rounded mb-2" />
+          <div className="h-3 w-40 bg-primary-foreground/20 rounded mb-2" />
           <div className="grid grid-cols-2 gap-2">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-12 rounded-lg bg-white/20" />
+              <div key={i} className="h-12 rounded-lg bg-primary-foreground/20" />
             ))}
           </div>
         </div>
@@ -91,7 +94,7 @@ const SuggestionQuestions = ({
         <div className="w-full overflow-x-auto scrollbar-none">
           <div className="flex gap-2 px-1 py-2 animate-pulse">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-9 w-48 flex-shrink-0 rounded-full bg-white/20" />
+              <div key={i} className="h-9 w-48 flex-shrink-0 rounded-full bg-primary-foreground/20" />
             ))}
           </div>
         </div>
@@ -99,15 +102,20 @@ const SuggestionQuestions = ({
     }
     return (
       <div className="max-w-3xl mx-auto mt-8">
-        <h3 className="text-xl font-semibold text-white mb-4">Sugestões de perguntas:</h3>
+        <h3 className="text-xl font-semibold text-primary-foreground mb-4">{t("guata.suggestions")}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-pulse">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-14 bg-white/20 rounded-lg" />
+            <div key={i} className="h-14 bg-primary-foreground/20 rounded-lg" />
           ))}
         </div>
       </div>
     );
   }
+
+  const localizedItems = items.map(text => {
+    const index = GUATA_DEFAULT_SUGGESTION_QUESTIONS.indexOf(text);
+    return index >= 0 ? t(`guata.question${index}`) : text;
+  });
 
   if (items.length === 0) {
     return null;
@@ -118,27 +126,27 @@ const SuggestionQuestions = ({
       <div
         className="w-full overflow-x-auto overscroll-x-contain snap-x snap-mandatory scrollbar-none"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-        aria-label="Sugestões de perguntas"
+        aria-label={t("guata.suggestions")}
       >
         <style>{`
           .guata-chip-carousel::-webkit-scrollbar { display: none; }
         `}</style>
         <div className="guata-chip-carousel flex gap-2 px-1 py-2 w-max">
-          {items.map((text, idx) => (
-            <button
+          {localizedItems.map((text, idx) => (
+            <Button variant="ghost"
               key={`${idx}-${text.slice(0, 24)}`}
               type="button"
               onClick={() => onSuggestionClick(text)}
               className={cn(
                 "snap-start flex-shrink-0 max-w-[18rem]",
-                "rounded-full border border-white/30 bg-white/10 backdrop-blur",
-                "px-4 py-2 text-sm text-white whitespace-nowrap",
-                "hover:bg-white/20 hover:border-white/50 active:scale-95",
-                "transition-all"
+                "rounded-full border border-primary-foreground/30 bg-primary-foreground/10 backdrop-blur",
+                "px-4 py-2 text-sm text-primary-foreground whitespace-nowrap",
+                "hover:bg-primary-foreground/20 hover:border-primary-foreground/50 active:scale-95",
+                "transition-all h-auto"
               )}
             >
               {text}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -146,26 +154,26 @@ const SuggestionQuestions = ({
   }
 
   if (variant === "inline") {
-    const displayItems = items.slice(0, 6);
+    const displayItems = localizedItems.slice(0, 6);
     return (
-      <div className="w-full max-w-md mx-auto text-center" aria-label="Sugestões de perguntas">
-        <p className="text-xs text-gray-300 mb-2">Sugestões de perguntas:</p>
+      <div className="w-full max-w-md mx-auto text-center" aria-label={t("guata.suggestions")}>
+        <p className="text-xs text-primary-foreground/80 mb-2">{t("guata.suggestions")}</p>
         <div className="grid grid-cols-2 gap-2 justify-items-stretch">
           {displayItems.map((text, idx) => (
-            <button
+            <Button variant="ghost"
               key={`${idx}-${text.slice(0, 24)}`}
               type="button"
               onClick={() => onSuggestionClick(text)}
               className={cn(
-                "w-full rounded-lg border border-white/20 bg-white/10 backdrop-blur",
-                "px-3 py-2.5 text-sm text-white text-center leading-snug break-words",
+                "w-full rounded-lg border border-primary-foreground/20 bg-primary-foreground/10 backdrop-blur",
+                "px-3 py-2.5 text-sm text-primary-foreground text-center leading-snug break-words",
                 "flex items-center justify-center",
-                "hover:bg-white/20 hover:border-white/40 active:scale-[0.98]",
-                "transition-all min-h-[3rem]"
+                "hover:bg-primary-foreground/20 hover:border-primary-foreground/40 active:scale-[0.98]",
+                "transition-all min-h-[3rem] h-auto whitespace-normal"
               )}
             >
               {text}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -175,17 +183,17 @@ const SuggestionQuestions = ({
 
   return (
     <div className="max-w-3xl mx-auto mt-8">
-      <h3 className="text-xl font-semibold text-white mb-4">Sugestões de perguntas:</h3>
+      <h3 className="text-xl font-semibold text-primary-foreground mb-4">{t("guata.suggestions")}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {items.map((text, idx) => (
-          <button
+        {localizedItems.map((text, idx) => (
+          <Button variant="ghost"
             key={`${idx}-${text.slice(0, 24)}`}
             type="button"
-            className="bg-white p-3 rounded-lg shadow-sm hover:shadow-md text-left text-gray-700 transition-all hover:bg-ms-guavira-purple/5"
+            className="h-auto whitespace-normal bg-card p-3 rounded-lg shadow-sm hover:shadow-md text-left text-card-foreground transition-all hover:bg-ms-guavira-purple/5"
             onClick={() => onSuggestionClick(text)}
           >
             &quot;{text}&quot;
-          </button>
+          </Button>
         ))}
       </div>
     </div>

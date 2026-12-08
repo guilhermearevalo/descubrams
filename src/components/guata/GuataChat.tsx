@@ -48,8 +48,8 @@ const GuataChat = ({
   inlineSuggestionsClassName,
 }: GuataChatProps) => {
   return (
-    <div className="bg-black bg-opacity-20 rounded-xl shadow-lg overflow-hidden h-full flex flex-col">
-      <div className="p-4 border-b border-white/10">
+    <div className="bg-foreground/20 rounded-xl shadow-lg overflow-hidden h-full flex flex-col">
+      <div className="p-4 border-b border-primary-foreground/10">
         <GuataProfile 
           isConnected={isConnected} 
           connectionChecking={connectionChecking} 
@@ -71,7 +71,7 @@ const GuataChat = ({
       {channelDetails}
 
       {showInlineSuggestions && onSuggestionClick && (
-        <div className={`px-4 pb-3 border-t border-white/10 flex-shrink-0 flex justify-center ${inlineSuggestionsClassName ?? ""}`}>
+        <div className={`px-4 pb-3 border-t border-primary-foreground/10 flex-shrink-0 flex justify-center ${inlineSuggestionsClassName ?? ""}`}>
           <SuggestionQuestions
             variant="inline"
             onSuggestionClick={onSuggestionClick}

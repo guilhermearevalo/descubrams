@@ -27,3 +27,10 @@
 - [ ] Criar placa opcional com QR Code para história e check-in do atrativo.
 - [ ] Validar a etapa do Passaporte administrativo com dados reais e registrar eventuais bloqueios de acesso.
 - [ ] Validar build, testes e fluxos principais no navegador.
+
+## Conclusão das pendências aprovadas
+- [ ] Estabilizar e executar testes do editor e da conversa compartilhada.
+- [ ] Animar o personagem existente, respeitando movimento reduzido, e integrar dicas contextuais.
+- [ ] Ampliar traduções estáticas das áreas públicas e do Guatá sem alterar conteúdo editorial salvo.
+- [ ] Confirmar dependências e remover apenas código comprovadamente obsoleto.
+- [ ] Verificar os fluxos públicos com dados reais e registrar bloqueios dos fluxos autenticados/externos.
